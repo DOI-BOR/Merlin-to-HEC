@@ -8,11 +8,13 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
     repositories {
+
         mavenCentral()
 
         // Route only gov.usbr.wq artifacts to GitHub Packages
         exclusiveContent {
-            forRepository {
+            forRepositories (
+                mavenLocal(),
                 maven {
                     name = 'GitHubPackages'
                     url = uri('https://maven.pkg.github.com/doi-bor/Merlin-Web-Client')
@@ -21,22 +23,38 @@ dependencyResolutionManagement {
                         password = System.getenv("GITHUB_TOKEN")
                     }
                 }
-            }
+            )
             filter { includeGroup('gov.usbr.wq') }
         }
 
         // Route HEC/Nexus artifacts to HEC’s public repository
         exclusiveContent {
-            forRepository {
+            forRepositories (
                 maven {
                     name = 'HEC_Nexus'
                     url = uri('https://www.hec.usace.army.mil/nexus/repository/maven-public')
+                },
+                maven {
+                    name = 'GitHub Mirror'
+                    url = uri('https://maven.pkg.github.com/doi-bor/WTMP-HEC-Public')
+                    credentials {
+                                username = System.getenv("GITHUB_ACTOR")
+                                password = System.getenv("GITHUB_TOKEN")
+                            }
                 }
-            }
+            )
             filter {
                 includeGroup('mil.army.usace.hec')
                 includeGroup('com.rmanet')
             }
+        }
+        maven {
+            name = 'GitHub Mirror'
+            url = uri('https://maven.pkg.github.com/doi-bor/WTMP-Maven-Central')
+            credentials {
+                        username = System.getenv("GITHUB_ACTOR")
+                        password = System.getenv("GITHUB_TOKEN")
+                    }
         }
     }
 }
